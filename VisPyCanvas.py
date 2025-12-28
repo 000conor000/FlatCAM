@@ -1,5 +1,5 @@
 import numpy as np
-from PyQt4.QtGui import QPalette
+from PyQt5.QtGui import QPalette
 import vispy.scene as scene
 from vispy.scene.cameras.base_camera import BaseCamera
 import time
@@ -84,6 +84,10 @@ class Camera(scene.PanZoomCamera):
             The event.
         """
         if event.handled or not self.interactive:
+            return
+
+        # Ignore touch/gesture events that don't have mouse event attributes
+        if not hasattr(event, 'last_event'):
             return
 
         # Limit mouse move events

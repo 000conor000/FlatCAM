@@ -1,6 +1,6 @@
 import sys
 import unittest
-from PyQt4 import QtGui, QtCore
+from PyQt5 import QtWidgets, QtCore
 from FlatCAMApp import App
 from VisPyPatches import apply_patches
 import random

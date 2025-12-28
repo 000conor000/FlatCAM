@@ -1,13 +1,16 @@
 # This file contains python only requirements to be installed with pip
-# Python packages that cannot be installed with pip (e.g. PyQT4) are not included.
+# Python packages that cannot be installed with pip separately may need manual install.
 # Usage: pip install -r requirements.txt
-# Usage: python2 -m pip install -r requirements.txt
+# Usage: python3 -m pip install -r requirements.txt
 
-matplotlib==1.4
-shapely==1.7.1
+PyQt5>=5.15
+matplotlib>=3.5
+shapely>=1.8
 simplejson
 rtree
 scipy
-svg.path==2.1.1
-pywin32==228
-cx_freeze==4.3.4
+svg.path>=4.0
+numpy
+vispy>=0.12
+PyOpenGL
+dill

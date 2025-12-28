@@ -1,5 +1,6 @@
 import sys
-from PyQt4.QtGui import *
+from PyQt5.QtWidgets import QApplication, QWidget, QHBoxLayout, QLabel
+from PyQt5.QtGui import QMovie
 
 app = QApplication(sys.argv)
 

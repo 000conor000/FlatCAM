@@ -1,3 +1,4 @@
+import importlib
 import pkgutil
 import sys
 
@@ -18,7 +19,8 @@ import tclCommands.TclCommandOpenGerber
 __all__ = []
 
 for loader, name, is_pkg in pkgutil.walk_packages(__path__):
-    module = loader.find_module(name).load_module(name)
+    full_name = f"tclCommands.{name}"
+    module = importlib.import_module(full_name)
     __all__.append(name)
 
 

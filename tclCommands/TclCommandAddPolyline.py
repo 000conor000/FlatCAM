@@ -1,5 +1,5 @@
 from ObjectCollection import *
-import TclCommand
+from tclCommands import TclCommand
 
 
 class TclCommandAddPolyline(TclCommand.TclCommandSignaled):

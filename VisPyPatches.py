@@ -21,8 +21,10 @@ def apply_patches():
     }
     """
 
-    markers._marker_dict['++'] = cross_lines
-    markers.marker_types = tuple(sorted(list(markers._marker_dict.keys())))
+    # VisPy API changed - _marker_dict may not exist in newer versions
+    if hasattr(markers, '_marker_dict'):
+        markers._marker_dict['++'] = cross_lines
+        markers.marker_types = tuple(sorted(list(markers._marker_dict.keys())))
 
     # Add clear_data method to LineVisual to have possibility of clearing data
     def clear_data(self):
@@ -42,7 +44,7 @@ def apply_patches():
         try:
             self._update_child_widget_dim()
         except Exception as e:
-            print e
+            print(e)
 
     Grid._prepare_draw = _prepare_draw
     Grid._update_clipper = _update_clipper

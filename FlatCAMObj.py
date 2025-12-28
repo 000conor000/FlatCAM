@@ -1,5 +1,5 @@
-from cStringIO import StringIO
-from PyQt4 import QtCore
+from io import StringIO
+from PyQt5 import QtCore, QtWidgets, QtGui
 from copy import copy
 from ObjectUI import *
 import FlatCAMApp
@@ -497,7 +497,7 @@ class FlatCAMGerber(FlatCAMObj, Gerber):
             FlatCAMApp.App.log.error("Overlap and margin values needed")
             return
 
-        print "non-copper clear button clicked", tools, over, margin
+        print("non-copper clear button clicked", tools, over, margin)
 
         # Sort tools in descending order
         tools.sort(reverse=True)
@@ -809,7 +809,7 @@ class FlatCAMExcellon(FlatCAMObj, Excellon):
                 #    exc.to_form()
                 #    exc.read_form()
                 for option in exc.options:
-                    if option is not 'name':
+                    if option != 'name':
                         try:
                             exc_final.options[option] = exc.options[option]
                         except:
@@ -821,20 +821,20 @@ class FlatCAMExcellon(FlatCAMObj, Excellon):
                     exc_final.drills.append({"point": point, "tool": drill['tool']})
                 toolsrework=dict()
                 max_numeric_tool=0
-                for toolname in exc.tools.iterkeys():
+                for toolname in exc.tools.keys():
                     numeric_tool=int(toolname)
                     if numeric_tool>max_numeric_tool:
                         max_numeric_tool=numeric_tool
                     toolsrework[exc.tools[toolname]['C']]=toolname
 
                 #exc_final as last because names from final tools will be used
-                for toolname in exc_final.tools.iterkeys():
+                for toolname in exc_final.tools.keys():
                     numeric_tool=int(toolname)
                     if numeric_tool>max_numeric_tool:
                         max_numeric_tool=numeric_tool
                     toolsrework[exc_final.tools[toolname]['C']]=toolname
 
-                for toolvalues in toolsrework.iterkeys():
+                for toolvalues in toolsrework.keys():
                     if toolsrework[toolvalues] in exc_final.tools:
                         if exc_final.tools[toolsrework[toolvalues]]!={"C": toolvalues}:
                             exc_final.tools[str(max_numeric_tool+1)]={"C": toolvalues}
