@@ -14,3 +14,4 @@ numpy
 vispy>=0.12
 PyOpenGL
 dill
+descartes>=1.1.0
