@@ -11,22 +11,31 @@ import tempfile
 
 class SVGFlowTestCase(unittest.TestCase):
 
+    filename = 'drawing.svg'
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QtWidgets.QApplication(sys.argv)
+        # Create App, keep app defaults (do not load user-defined defaults).
+        cls.fc = App(user_defaults=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.fc.cleanup()
+        cls.app.closeAllWindows()
+        del cls.fc
+        del cls.app
+
     def setUp(self):
-        self.app = QtWidgets.QApplication(sys.argv)
-
-        # Create App, keep app defaults (do not load
-        # user-defined defaults).
-        self.fc = App(user_defaults=False)
-
-        self.filename = 'drawing.svg'
-
-    def tearDown(self):
-        del self.fc
-        del self.app
+        # Reset state for each test
+        self.fc.exec_command_test('new')
+        self.fc.import_svg('tests/svg/' + self.filename)
+        # Process events to let async operations complete
+        for _ in range(5):
+            self.app.processEvents()
+            sleep(0.05)
 
     def test_flow(self):
-
-        self.fc.import_svg('tests/svg/' + self.filename)
 
         names = self.fc.collection.get_names()
         print(names)
@@ -34,13 +43,13 @@ class SVGFlowTestCase(unittest.TestCase):
         #--------------------------------------
         # Total of 1 objects.
         #--------------------------------------
-        self.assertEquals(len(names), 1,
+        self.assertEqual(len(names), 1,
                           "Expected 1 object, found %d" % len(names))
 
         #--------------------------------------
         # Object's name matches the file name.
         #--------------------------------------
-        self.assertEquals(names[0], self.filename,
+        self.assertEqual(names[0], self.filename,
                           "Expected name == %s, got %s" % (self.filename, names[0]))
 
         #---------------------------------------

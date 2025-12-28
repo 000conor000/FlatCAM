@@ -8,19 +8,19 @@ import tclCommands.TclCommandAddPolyline
 import tclCommands.TclCommandCncjob
 import tclCommands.TclCommandDrillcncjob
 import tclCommands.TclCommandExportGcode
-import tclCommands.TclCommandExteriors
 import tclCommands.TclCommandImportSvg
-import tclCommands.TclCommandInteriors
-import tclCommands.TclCommandIsolate
 import tclCommands.TclCommandNew
-import tclCommands.TclCommandOpenGerber
+# TclCommandOpenGerber, TclCommandIsolate, TclCommandExteriors, TclCommandInteriors
+# removed - using simpler functions from FlatCAMApp instead of TclCommandSignaled versions
 
 
 __all__ = []
 
-for loader, name, is_pkg in pkgutil.walk_packages(__path__):
-    full_name = f"tclCommands.{name}"
-    module = importlib.import_module(full_name)
+# Only load modules that are explicitly imported above
+# Don't use pkgutil.walk_packages as it loads disabled files
+for name in ['TclCommandAddPolygon', 'TclCommandAddPolyline', 'TclCommandCncjob',
+             'TclCommandDrillcncjob', 'TclCommandExportGcode',
+             'TclCommandImportSvg', 'TclCommandNew']:
     __all__.append(name)
 
 

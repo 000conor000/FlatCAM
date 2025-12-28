@@ -47,15 +47,15 @@ class App(QtCore.QObject):
     try:
         # Multiprocessing pool will spawn additional processes with 'multiprocessing-fork' flag
         cmd_line_options, args = getopt.getopt(sys.argv[1:], "h:", ["shellfile=", "multiprocessing-fork="])
+        for opt, arg in cmd_line_options:
+            if opt == '-h':
+                print(cmd_line_help)
+                sys.exit()
+            elif opt == '--shellfile':
+                cmd_line_shellfile = arg
     except getopt.GetoptError:
-        print(cmd_line_help)
-        sys.exit(2)
-    for opt, arg in cmd_line_options:
-        if opt == '-h':
-            print(cmd_line_help)
-            sys.exit()
-        elif opt == '--shellfile':
-            cmd_line_shellfile = arg
+        # Ignore unknown options (e.g., when imported by pytest)
+        pass
 
     ## Logging ##
     log = logging.getLogger('base')
@@ -704,6 +704,22 @@ class App(QtCore.QObject):
         self.pool = Pool()
 
         self.pool_recreated.emit(self.pool)
+
+        gc.collect()
+
+    def cleanup(self):
+        """Properly cleanup resources for safe shutdown (used by tests)."""
+        # Stop the worker threads
+        if hasattr(self, 'workers') and self.workers is not None:
+            self.workers.stop()
+
+        # Close the multiprocessing pool
+        if hasattr(self, 'pool') and self.pool is not None:
+            self.pool.close()
+            self.pool.join()
+
+        # Clear Tcl interpreter
+        self.tcl = None
 
         gc.collect()
 
@@ -1752,10 +1768,10 @@ class App(QtCore.QObject):
         App.log.debug("on_fileopengerber()")
 
         try:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Open Gerber",
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Open Gerber",
                                                          directory=self.get_last_folder())
         except TypeError:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Open Gerber")
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Open Gerber")
 
         # The Qt methods above will return a QString which can cause problems later.
         # So far json.dump() will fail to serialize it.
@@ -1779,10 +1795,10 @@ class App(QtCore.QObject):
         App.log.debug("on_fileopenexcellon()")
 
         try:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Open Excellon",
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Open Excellon",
                                                          directory=self.get_last_folder())
         except TypeError:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Open Excellon")
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Open Excellon")
 
         # The Qt methods above will return a QString which can cause problems later.
         # So far json.dump() will fail to serialize it.
@@ -1806,10 +1822,10 @@ class App(QtCore.QObject):
         App.log.debug("on_fileopengcode()")
 
         try:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Open G-Code",
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Open G-Code",
                                                          directory=self.get_last_folder())
         except TypeError:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Open G-Code")
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Open G-Code")
 
         # The Qt methods above will return a QString which can cause problems later.
         # So far json.dump() will fail to serialize it.
@@ -1833,10 +1849,10 @@ class App(QtCore.QObject):
         App.log.debug("on_file_openproject()")
 
         try:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Open Project",
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Open Project",
                                                          directory=self.get_last_folder())
         except TypeError:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Open Project")
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Open Project")
 
         # The Qt methods above will return a QString which can cause problems later.
         # So far json.dump() will fail to serialize it.
@@ -1886,10 +1902,10 @@ class App(QtCore.QObject):
         name = self.collection.get_active().options["name"]
 
         try:
-            filename = QtWidgets.QFileDialog.getSaveFileName(caption="Export SVG",
+            filename, _filter = QtWidgets.QFileDialog.getSaveFileName(caption="Export SVG",
                                                          directory=self.get_last_folder(), filter="*.svg")
         except TypeError:
-            filename = QtWidgets.QFileDialog.getSaveFileName(caption="Export SVG")
+            filename, _filter = QtWidgets.QFileDialog.getSaveFileName(caption="Export SVG")
 
         filename = str(filename)
 
@@ -1909,10 +1925,10 @@ class App(QtCore.QObject):
         App.log.debug("on_file_importsvg()")
 
         try:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Import SVG",
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Import SVG",
                                                          directory=self.get_last_folder())
         except TypeError:
-            filename = QtWidgets.QFileDialog.getOpenFileName(caption="Import SVG")
+            filename, _filter = QtWidgets.QFileDialog.getOpenFileName(caption="Import SVG")
 
         filename = str(filename)
 
@@ -1952,10 +1968,10 @@ class App(QtCore.QObject):
         self.report_usage("on_file_saveprojectas")
 
         try:
-            filename = QtWidgets.QFileDialog.getSaveFileName(caption="Save Project As ...",
+            filename, _filter = QtWidgets.QFileDialog.getSaveFileName(caption="Save Project As ...",
                                                          directory=self.get_last_folder())
         except TypeError:
-            filename = QtWidgets.QFileDialog.getSaveFileName(caption="Save Project As ...")
+            filename, _filter = QtWidgets.QFileDialog.getSaveFileName(caption="Save Project As ...")
 
         if filename == "":
             return
@@ -3403,7 +3419,7 @@ class App(QtCore.QObject):
             if len(args) % 2 != 0:
                 return "Incomplete coordinate."
 
-            points = [[float(args[2*i]), float(args[2*i+1])] for i in range(len(args)/2)]
+            points = [[float(args[2*i]), float(args[2*i+1])] for i in range(len(args)//2)]
 
             try:
                 obj = self.collection.get_by_name(str(obj_name))
@@ -3422,7 +3438,7 @@ class App(QtCore.QObject):
             if len(args) % 2 != 0:
                 return "Incomplete coordinate."
 
-            points = [[float(args[2*i]), float(args[2*i+1])] for i in range(len(args)/2)]
+            points = [[float(args[2*i]), float(args[2*i+1])] for i in range(len(args)//2)]
 
             try:
                 obj = self.collection.get_by_name(str(obj_name))

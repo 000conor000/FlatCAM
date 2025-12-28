@@ -100,7 +100,7 @@ def _linestring_to_segments(arr):
     :return: numpy.array
         Line segments
     """
-    return [arr[i / 2] for i in range(0, len(arr) * 2)][1:-1]
+    return [arr[i // 2] for i in range(0, len(arr) * 2)][1:-1]
 
 
 class ShapeGroup(object):
@@ -326,7 +326,7 @@ class ShapeCollectionVisual(CompoundVisual):
             if len(line_pts[i]) > 0:
                 line.set_data(np.asarray(line_pts[i]), np.asarray(line_colors[i]), self._line_width, 'segments')
             else:
-                line.clear_data()
+                line.set_data(pos=None)  # Clear line data
 
             line._bounds_changed()
 

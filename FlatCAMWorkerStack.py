@@ -31,8 +31,55 @@ class WorkerStack(QtCore.QObject):
             self.load[worker.name] = 0
 
     def __del__(self):
+        self.stop()
+
+    def stop(self):
+        """Properly stop all worker threads."""
+        from PyQt5 import QtWidgets
+        import sip
+
+        # Disconnect all signals first to prevent slot calls during shutdown
+        try:
+            self.worker_task.disconnect()
+        except TypeError:
+            pass  # No connections
+
+        for worker in self.workers:
+            try:
+                worker.task_completed.disconnect()
+            except TypeError:
+                pass  # No connections
+
+        # Request interruption and quit all threads
         for thread in self.threads:
-            thread.terminate()
+            thread.requestInterruption()
+            thread.quit()
+
+        # Process any pending events in main thread while waiting
+        app = QtWidgets.QApplication.instance()
+
+        # Wait for all threads with periodic event processing
+        for thread in self.threads:
+            for _ in range(20):  # Up to 2 seconds total
+                if not thread.isRunning():
+                    break
+                if app:
+                    app.processEvents()
+                thread.wait(100)
+
+            if thread.isRunning():
+                thread.terminate()
+                thread.wait(100)
+
+        # Explicitly delete worker objects to prevent PyQt crash
+        for worker in self.workers:
+            try:
+                sip.delete(worker)
+            except Exception:
+                pass
+
+        self.workers.clear()
+        self.threads.clear()
 
     def add_task(self, task):
         worker_name = min(self.load, key=self.load.get)

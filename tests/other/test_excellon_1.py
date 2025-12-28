@@ -6,43 +6,35 @@ Created on Sun Jan 05 13:30:47 2014
 """
 
 import os
-os.chdir('../')
+import pytest
+from camlib import Gerber, Excellon
 
-from camlib import *
-#from matplotlib.figure import Figure
-from matplotlib import pyplot
 
-# Gerber. To see if the Excellon is correct
-project_dir = "tests/"
-gerber_filename = project_dir + "KiCad_Squarer-F_Cu.gtl"
-g = Gerber()
-g.parse_file(gerber_filename)
-g.create_geometry()
+def test_excellon_1():
+    """
+    Test Excellon parsing with accompanying Gerber file.
+    """
+    # Use absolute path relative to this test file
+    test_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-excellon_filename = project_dir + "KiCad_Squarer.drl"
-ex = Excellon()
-ex.parse_file(excellon_filename)
-ex.create_geometry()
+    gerber_filename = os.path.join(test_dir, "KiCad_Squarer-F_Cu.gtl")
+    excellon_filename = os.path.join(test_dir, "KiCad_Squarer.drl")
 
-#fig = Figure()
-fig = pyplot.figure()
-ax = fig.add_subplot(111)
-ax.set_aspect(1)
+    # Skip if test data files don't exist
+    if not os.path.exists(gerber_filename):
+        pytest.skip(f"Test data file not found: {gerber_filename}")
+    if not os.path.exists(excellon_filename):
+        pytest.skip(f"Test data file not found: {excellon_filename}")
 
-# Plot gerber
-for geo in g.solid_geometry:
-    x, y = geo.exterior.coords.xy
-    plot(x, y, 'k-')
-    for ints in geo.interiors:
-        x, y = ints.coords.xy
-        ax.plot(x, y, 'k-')
-        
-# Plot excellon
-for geo in ex.solid_geometry:
-    x, y = geo.exterior.coords.xy
-    plot(x, y, 'r-')
-    for ints in geo.interiors:
-        x, y = ints.coords.xy
-        ax.plot(x, y, 'g-')
-        
-fig.show()
+    # Gerber. To see if the Excellon is correct
+    g = Gerber()
+    g.parse_file(gerber_filename)
+    g.create_geometry()
+
+    ex = Excellon()
+    ex.parse_file(excellon_filename)
+    ex.create_geometry()
+
+    # Verify geometry was created
+    assert g.solid_geometry is not None
+    assert ex.solid_geometry is not None
