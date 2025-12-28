@@ -34,6 +34,13 @@ if __name__ == '__main__':
     VisPyPatches.apply_patches()
 
     app = QtWidgets.QApplication(sys.argv)
+
+    # Set application icon (must be done before creating windows for macOS dock icon)
+    app_dir = os.path.dirname(os.path.realpath(__file__))
+    icon_path = os.path.join(app_dir, 'share', 'flatcam_icon.png')
+    if os.path.exists(icon_path):
+        app.setWindowIcon(QtGui.QIcon(icon_path))
+
     fc = App()
     sys.exit(app.exec())
 

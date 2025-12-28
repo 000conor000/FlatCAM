@@ -273,13 +273,9 @@ class FlatCAMGUI(QtWidgets.QMainWindow):
         #############
         ### Icons ###
         #############
-        self.app_icon = QtGui.QIcon()
-        self.app_icon.addFile('share/flatcam_icon16.png', QtCore.QSize(16, 16))
-        self.app_icon.addFile('share/flatcam_icon24.png', QtCore.QSize(24, 24))
-        self.app_icon.addFile('share/flatcam_icon32.png', QtCore.QSize(32, 32))
-        self.app_icon.addFile('share/flatcam_icon48.png', QtCore.QSize(48, 48))
-        self.app_icon.addFile('share/flatcam_icon128.png', QtCore.QSize(128, 128))
-        self.app_icon.addFile('share/flatcam_icon256.png', QtCore.QSize(256, 256))
+        # Window icon is set at application level in FlatCAM.py for better macOS compatibility
+        # This also sets it on the window for consistency
+        self.app_icon = QtGui.QIcon('share/flatcam_icon.png')
         self.setWindowIcon(self.app_icon)
 
         self.setGeometry(100, 100, 1024, 650)
