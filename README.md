@@ -15,7 +15,7 @@ FlatCAM lets you take your designs to a CNC router. You can open Gerber, Excello
 - Groups in Project view
 - Pan view by dragging with middle mouse button
 - OpenGL-based visualizer
-- 
+ 
 ## Requirements
 
 - Python 3.10 or higher
