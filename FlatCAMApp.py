@@ -2120,8 +2120,7 @@ class App(QtCore.QObject):
 
             if gerber_obj.is_empty():
                 app_obj.inform.emit("[error] No geometry found in file: " + filename)
-                self.collection.set_active(gerber_obj.options["name"])
-                self.collection.delete_active()
+                raise ValueError("No geometry found in file: " + filename)
 
             # Further parsing
             self.progress.emit(70)  # TODO: Note the mixture of self and app_obj used here
@@ -2190,8 +2189,7 @@ class App(QtCore.QObject):
 
             if excellon_obj.is_empty():
                 app_obj.inform.emit("[error] No geometry found in file: " + filename)
-                self.collection.set_active(excellon_obj.options["name"])
-                self.collection.delete_active()
+                raise ValueError("No geometry found in file: " + filename)
             #self.progress.emit(70)
 
         with self.proc_container.new("Opening Excellon."):

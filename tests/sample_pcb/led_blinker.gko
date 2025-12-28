@@ -1,0 +1,21 @@
+G04 FlatCAM Test PCB - Board Outline*
+G04 Board size: 30mm x 20mm*
+%ASAXBY*%
+%FSLAX35Y35*%
+%MOMM*%
+%OFA0B0*%
+%SFA1.0B1.0*%
+
+G04 Define aperture for outline*
+%ADD10C,0.15000*%
+
+G04 Board outline*
+%LPD*%
+G54D10*
+X0Y0D02*
+X3000000Y0D01*
+X3000000Y2000000D01*
+X0Y2000000D01*
+X0Y0D01*
+
+M02*

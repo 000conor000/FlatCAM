@@ -713,10 +713,14 @@ class FlatCAMGerber(FlatCAMObj, Gerber):
         geometry = self.solid_geometry
 
         # Make sure geometry is iterable.
-        try:
-            _ = iter(geometry)
-        except TypeError:
-            geometry = [geometry]
+        # Handle Shapely 2.0 Multi* geometries which require .geoms to iterate
+        if hasattr(geometry, 'geoms'):
+            geometry = geometry.geoms
+        else:
+            try:
+                _ = iter(geometry)
+            except TypeError:
+                geometry = [geometry]
 
         def random_color():
             color = np.random.rand(4)
@@ -1572,6 +1576,12 @@ class FlatCAMGeometry(FlatCAMObj, Geometry):
         return factor
 
     def plot_element(self, element):
+        # Handle Shapely 2.0 Multi* geometries which require .geoms to iterate
+        if hasattr(element, 'geoms'):
+            for sub_el in element.geoms:
+                self.plot_element(sub_el)
+            return
+
         try:
             for sub_el in element:
                 self.plot_element(sub_el)
