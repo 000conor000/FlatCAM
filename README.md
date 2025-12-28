@@ -3,19 +3,74 @@
 
 ## Description
 
-FlatCAM lets you take your designs to a CNC router. You can open Gerber, Excellon or G-code, edit it or create from scratch, and output G-Code. Isolation routing is one of many tasks that FlatCAM is perfect for. It's open source, written in Python and runs smoothly on most platforms.
+FlatCAM is a PCB prototyping CAD/CAM application that converts your PCB designs into G-Code for CNC routers. It takes industry-standard Gerber and Excellon files from any PCB design software and generates toolpaths for isolation routing, drilling, and board cutout operations.
+
+Whether you're a hobbyist making one-off prototypes or a small-scale manufacturer, FlatCAM provides the tools to go from PCB design to physical board on your CNC machine.
+
+## Key Concepts
+
+### Supported File Formats
+
+| Format | Extension | Description |
+|--------|-----------|-------------|
+| **Gerber** | `.gbr`, `.gtl`, `.gbl` | Industry-standard format for PCB copper layers, solder masks, and silkscreen |
+| **Excellon** | `.drl`, `.xln` | Standard format for drill hole locations and sizes |
+| **G-Code** | `.nc`, `.gcode`, `.cnc` | CNC machine instructions (input and output) |
+| **SVG** | `.svg` | Scalable Vector Graphics for custom designs |
+
+### Object Types
+
+FlatCAM works with four main object types:
+
+1. **Gerber Object** - Imported PCB layer data (copper traces, pads, masks)
+2. **Excellon Object** - Imported drill data (hole positions and tool sizes)
+3. **Geometry Object** - Calculated toolpaths for isolation, cutout, or custom shapes
+4. **CNC Job Object** - Final G-Code ready for your CNC machine
+
+## Workflow
+
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│   Gerber    │────>│  Geometry   │────>│   CNC Job   │────>│   G-Code    │
+│   (.gbr)    │     │  (toolpath) │     │  (preview)  │     │   (.nc)     │
+└─────────────┘     └─────────────┘     └─────────────┘     └─────────────┘
+
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│  Excellon   │────>│   CNC Job   │────>│   G-Code    │
+│   (.drl)    │     │  (drilling) │     │   (.nc)     │
+└─────────────┘     └─────────────┘     └─────────────┘
+```
+
+### Step-by-Step Process
+
+1. **Import Files** - Load Gerber files for copper layers and Excellon files for drill data
+2. **Generate Isolation Geometry** - Create toolpaths that isolate copper traces from the surrounding copper
+3. **Generate Drill CNC Job** - Convert drill positions to drilling operations
+4. **Configure Parameters** - Set cut depth, feed rate, spindle speed, and tool diameter
+5. **Generate CNC Job** - Create the final machining operations with toolpath preview
+6. **Export G-Code** - Save machine-ready G-Code files for your CNC router
+
+### Double-Sided PCBs
+
+FlatCAM supports double-sided board manufacturing:
+1. Create CNC jobs for top layer, mirrored bottom layer, and alignment holes
+2. Mill alignment holes and top layer
+3. Flip the board using alignment holes for registration
+4. Mill the bottom layer
 
 ## Features
 
-- Open and edit Gerber, Excellon, and G-code files
-- Create designs from scratch
-- Generate G-Code for CNC routing
-- Isolation routing for PCB manufacturing
-- "Clear non-copper" feature with multi-tool support
-- Groups in Project view
-- Pan view by dragging with middle mouse button
-- OpenGL-based visualizer
- 
+- **Isolation Routing** - Generate toolpaths to isolate copper traces
+- **Copper Clearing** - Remove copper from non-trace areas with multi-tool support
+- **Board Cutout** - Create toolpaths to cut the board outline
+- **Drilling** - Convert Excellon drill data to drilling G-Code
+- **Double-Sided PCB Support** - Tools for alignment and mirroring
+- **Bed Leveling** - Compensate for uneven surfaces
+- **Multi-Tool Operations** - Use different tools for roughing and finishing
+- **OpenGL Visualization** - Fast, hardware-accelerated preview
+- **TCL Scripting** - Automate operations with scripts
+- **Project Files** - Save and restore complete project state
+
 ## Requirements
 
 - Python 3.10 or higher
@@ -23,13 +78,19 @@ FlatCAM lets you take your designs to a CNC router. You can open Gerber, Excello
 
 ## Installation
 
-### Using Make (Recommended)
+### Ubuntu/Debian
 
 ```bash
-# Install dependencies and create virtual environment
+make setup-ubuntu
 make install
+make run
+```
 
-# Run the application
+### macOS
+
+```bash
+make setup-macos
+make install
 make run
 ```
 
@@ -76,6 +137,9 @@ QT_QPA_PLATFORM=offscreen ./venv/bin/python -m pytest -v
 | `make install` | Create virtual environment and install dependencies |
 | `make run` | Run the FlatCAM application |
 | `make test` | Run the test suite |
+| `make test-coverage` | Run tests with coverage report |
+| `make setup-ubuntu` | Install system dependencies (Ubuntu/Debian) |
+| `make setup-macos` | Install system dependencies (macOS) |
 | `make clean` | Remove virtual environment and cached files |
 | `make help` | Show available commands |
 
@@ -103,14 +167,25 @@ FlatCAM/
 ![copper_clear_2.png](doc/images/copper_clear_cnc_job_1.png)
 ![copper_clear_3.png](doc/images/copper_clear_cnc_job_2.png)
 
+## Contributing
+
+Contributions are welcome! Please follow the [Conventional Commits](https://www.conventionalcommits.org/) format for commit messages:
+
+- `feat:` - New features (triggers minor version bump)
+- `fix:` - Bug fixes (triggers patch version bump)
+- `docs:` - Documentation changes
+- `refactor:` - Code refactoring
+- `test:` - Adding or updating tests
+
 ## License
 
 (c) 2014-2015 Juan Pablo Caram
 
-FlatCAM is a program for preparing CNC jobs for making PCBs on a CNC router.
-Among other things, it can take a Gerber file generated by your favorite PCB
-CAD program, and create G-Code for Isolation routing.
+FlatCAM is open source software for preparing CNC jobs for PCB manufacturing.
 
-## Links
+## Resources
 
-- Build instructions: https://github.com/Denvi/FlatCAM/releases/tag/v8.4-dev
+- [FlatCAM Website](http://flatcam.org)
+- [FlatCAM Documentation](http://flatcam.org/manual/index.html)
+- [FlatCAM Tutorial](https://mischianti.org/2020/02/25/flatcam-pratica-tutorial-introduction-installation-and-import-part-1/)
+- [PCB Milling Guide](https://altrish.co.uk/wp-content/uploads/2021/02/flatcam-and-milling-pcbs-2021.pdf)
